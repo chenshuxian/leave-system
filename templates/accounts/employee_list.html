@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}職員管理{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>職員管理</h1>
+  <p><a class="btn" href="{% url 'accounts:employee_create' %}">新增職員</a></p>
+  <table>
+    <thead><tr><th>員工編號</th><th>姓名</th><th>單位</th><th>角色</th><th>到職日</th><th></th></tr></thead>
+    <tbody>
+    {% for e in employees %}
+      <tr>
+        <td>{{ e.username }}</td><td>{{ e.name }}</td><td>{{ e.department }}</td>
+        <td>{{ e.role_labels|join:"、" }}</td><td>{{ e.hire_date|default:"" }}</td>
+        <td>
+          <a href="{% url 'accounts:employee_edit' e.pk %}">編輯</a>
+          <form method="post" action="{% url 'accounts:employee_reset_password' e.pk %}" style="display:inline">{% csrf_token %}<button class="link" style="color:#1f4e79" type="submit">重設密碼</button></form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">尚無職員資料。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

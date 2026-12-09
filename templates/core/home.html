@@ -2,7 +2,8 @@
 {% block title %}首頁{% endblock %}
 {% block content %}
 <div class="card">
-  <h1>工策會請假系統</h1>
-  <p>展示版建置中。</p>
+  <h1>{{ user.name }}，您好</h1>
+  <p>單位：{{ user.department|default:"未設定" }}{% if user.role_labels %}　角色：{{ user.role_labels|join:"、" }}{% endif %}</p>
+  <p>請假功能建置中。</p>
 </div>
 {% endblock %}
