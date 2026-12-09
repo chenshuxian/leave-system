@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}請假系統{% endblock %}｜工策會</title>
+  <style>
+    body { font-family: system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; color: #1f2328; background: #f6f7f9; }
+    header { background: #1f4e79; color: #fff; padding: 0.75rem 1.5rem; }
+    header a { color: #fff; text-decoration: none; font-weight: 600; }
+    main { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }
+    .card { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  </style>
+</head>
+<body>
+  <header><a href="/">工策會請假系統</a></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
