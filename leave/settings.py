@@ -115,8 +115,14 @@ SESSION_COOKIE_AGE = 60 * 60 * 9  # 一個工作天
 SESSION_COOKIE_HTTPONLY = True
 
 # Email：展示版寄到 Mailpit 測試信箱。
+# 預設寄到 Mailpit；要寄到真實信箱時，用環境變數設定 SMTP 伺服器與帳號（例如 Gmail 應用程式密碼）。
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "1025"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", default=False)
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", default=False)
+EMAIL_TIMEOUT = 15
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "leave-system@example.com")
 # 信件中的網站網址（登入連結、假單連結）
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
