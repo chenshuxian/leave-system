@@ -13,6 +13,7 @@ from django.db.models import F, Q
 
 from apps.accounts.models import Role
 from apps.leave.models import PENDING_STATUSES, LeaveBalance, LeaveRequest, RequestStatus
+from apps.notifications.emails import notify_pending, notify_result
 
 from .models import Action, ApprovalStep, Stage
 
@@ -121,6 +122,9 @@ def approve(req: LeaveRequest, user, comment: str = "") -> LeaveRequest:
     req.save(update_fields=["status"])
     if req.status == RequestStatus.APPROVED:
         _commit_reservations(req)
+        notify_result(req)
+    else:
+        notify_pending(req)
     return req
 
 
@@ -145,6 +149,7 @@ def reject(req: LeaveRequest, user, comment: str) -> LeaveRequest:
     req.status = RequestStatus.REJECTED
     req.save(update_fields=["status"])
     _release_reservations(req)
+    notify_result(req)
     return req
 
 

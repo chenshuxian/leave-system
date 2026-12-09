@@ -55,4 +55,7 @@ def submit_request(
     from apps.approval.workflow import record_submit
 
     record_submit(req)
+    from apps.notifications.emails import notify_pending
+
+    notify_pending(req)
     return req

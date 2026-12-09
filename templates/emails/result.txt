@@ -1,0 +1,12 @@
+{{ req.applicant.name }} 您好：
+
+您的假單{{ req.get_status_display }}。
+
+假別：{{ req.leave_type.name }}
+期間：{{ req.start|date:"Y-m-d H:i" }} 至 {{ req.end|date:"Y-m-d H:i" }}（{{ hours_text }}）
+{% if last_step %}最後處理：{{ last_step.actor.name }}（{{ last_step.get_stage_display }}）{% if last_step.comment %}
+意見：{{ last_step.comment }}{% endif %}{% endif %}
+
+詳細內容：{{ detail_url }}
+
+工策會請假系統（本信由系統自動寄出，請勿直接回覆）

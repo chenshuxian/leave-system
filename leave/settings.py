@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.calendar",
     "apps.leave",
     "apps.approval",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [
@@ -117,3 +118,12 @@ SESSION_COOKIE_HTTPONLY = True
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "1025"))
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "leave-system@example.com")
+# 信件中的網站網址（登入連結、假單連結）
+SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"apps": {"handlers": ["console"], "level": "INFO"}},
+}

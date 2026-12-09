@@ -1,0 +1,13 @@
+您好：
+
+有一張假單等待您處理（{{ req.get_status_display }}）。
+
+申請人：{{ req.applicant.name }}
+假別：{{ req.leave_type.name }}
+期間：{{ req.start|date:"Y-m-d H:i" }} 至 {{ req.end|date:"Y-m-d H:i" }}（{{ hours_text }}）
+代理人：{{ req.substitute.name }}
+事由：{{ req.reason }}
+
+請登入系統核可或退回：{{ detail_url }}
+
+工策會請假系統（本信由系統自動寄出，請勿直接回覆）
