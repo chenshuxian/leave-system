@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}假單{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 720px;">
+  <h1>{{ req.applicant.name }} 的{{ req.leave_type.name }}</h1>
+  <table>
+    <tr><th>狀態</th><td>{{ req.get_status_display }}</td></tr>
+    <tr><th>期間</th><td>{{ req.start|date:"Y-m-d H:i" }} 至 {{ req.end|date:"Y-m-d H:i" }}</td></tr>
+    <tr><th>時數</th><td>{{ hours_text }}</td></tr>
+    <tr><th>代理人</th><td>{{ req.substitute.name }}</td></tr>
+    <tr><th>事由</th><td>{{ req.reason|linebreaksbr }}</td></tr>
+    <tr><th>附件</th><td>{% for a in req.attachments.all %}{{ a.original_name }}{% if not forloop.last %}、{% endif %}{% empty %}無{% endfor %}</td></tr>
+    <tr><th>送出時間</th><td>{{ req.submitted_at|date:"Y-m-d H:i" }}</td></tr>
+  </table>
+</div>
+{% endblock %}
