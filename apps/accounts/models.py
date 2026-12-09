@@ -19,6 +19,10 @@ class EmployeeManager(UserManager):
         user = self.create_user(username=employee_no, password=password, name=name, **extra)
         for role in roles:
             EmployeeRole.objects.create(employee=user, role=role)
+        if roles:
+            from .services import sync_hr_access
+
+            sync_hr_access(user)
         return user
 
     def create_superuser(self, username, email=None, password=None, **extra):

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}我的假別{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ year }} 年我的假別</h1>
+  <table>
+    <thead><tr><th>假別</th><th>剩餘</th><th>說明</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.type.name }}</td>
+        <td>
+          {% if row.balance_text %}{{ row.balance_text }}{% if row.shared_text %}<span class="helptext">與{{ row.type.parent.name }}共用，{{ row.type.parent.name }}剩 {{ row.shared_text }}</span>{% endif %}
+          {% else %}依事由核給{% endif %}
+        </td>
+        <td class="helptext">{{ row.type.description }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
