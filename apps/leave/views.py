@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from apps.calendar.worktime import format_hours
@@ -67,13 +66,6 @@ def my_requests(request):
 
 @login_required
 def detail(request, pk):
-    req = get_object_or_404(
-        LeaveRequest.objects.select_related("leave_type", "substitute", "applicant").prefetch_related(
-            "attachments"
-        ),
-        pk=pk,
-    )
-    user = request.user
-    if not (user.pk in (req.applicant_id, req.substitute_id) or user.is_hr or user.is_superuser):
-        raise Http404
-    return render(request, "leave/detail.html", {"req": req, "hours_text": format_hours(req.hours)})
+    from apps.approval.views import detail as approval_detail
+
+    return approval_detail(request, pk)

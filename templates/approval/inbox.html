@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}待我處理{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>待我處理</h1>
+  <table>
+    <thead><tr><th>申請人</th><th>假別</th><th>期間</th><th>時數</th><th>目前關卡</th><th>送出時間</th></tr></thead>
+    <tbody>
+    {% for r in requests %}
+      <tr>
+        <td><a href="{% url 'leave:detail' r.pk %}">{{ r.applicant.name }}</a></td>
+        <td>{{ r.leave_type.name }}</td>
+        <td>{{ r.start|date:"m-d H:i" }} 至 {{ r.end|date:"m-d H:i" }}</td>
+        <td>{{ r.hours }} 小時</td>
+        <td>{{ r.get_status_display }}</td>
+        <td>{{ r.submitted_at|date:"m-d H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">目前沒有待處理的假單。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

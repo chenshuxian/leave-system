@@ -4,6 +4,16 @@
 <div class="card">
   <h1>{{ user.name }}，您好</h1>
   <p>單位：{{ user.department|default:"未設定" }}{% if user.role_labels %}　角色：{{ user.role_labels|join:"、" }}{% endif %}</p>
-  <p>請假功能建置中。</p>
+  {% if pending_count %}
+    <p><a class="btn" href="{% url 'approval:inbox' %}">有 {{ pending_count }} 張假單待您處理</a></p>
+  {% else %}
+    <p>目前沒有待您處理的假單。</p>
+  {% endif %}
+  <p><a href="{% url 'leave:apply' %}">申請請假</a>　<a href="{% url 'leave:my_requests' %}">我的假單</a>　<a href="{% url 'leave:my_balances' %}">我的假別</a></p>
 </div>
+{% if missing_roles %}
+<div class="card" style="background:#f9eeda;">
+  尚未設定：{{ missing_roles|join:"、" }}。沒有這些角色時，相關的假單無法簽核，請到「職員管理」指定。
+</div>
+{% endif %}
 {% endblock %}
