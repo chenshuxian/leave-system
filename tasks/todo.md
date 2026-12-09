@@ -3,7 +3,7 @@
 ## 階段一：基礎
 - [x] T1 專案骨架（Django、Docker Compose：網站 + PostgreSQL + Mailpit、uv、ruff、pytest）
 - [x] T2 帳號與登入（Employee 模型、角色、首次登入改密碼、人事建帳號與重設密碼）
-- [ ] T3 工時與假日計算（行事曆、扣午休與假日的時數計算）
+- [x] T3 工時與假日計算（行事曆、扣午休與假日的時數計算）
 
 ### 檢查點一：測試通過、Docker 可啟動、登入可用
 
