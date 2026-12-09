@@ -83,7 +83,7 @@ class Employee(AbstractUser):
 
     @property
     def role_labels(self) -> list[str]:
-        return [Role(r).label for r in sorted(self.role_set())]
+        return [Role(r).label for r in sorted(self.role_set())] or ["一般職員"]
 
 
 class EmployeeRole(models.Model):

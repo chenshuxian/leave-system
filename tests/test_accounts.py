@@ -165,3 +165,35 @@ def test_superuser_can_manage_accounts_without_role(client):
     assert admin.must_change_password is False
     client.force_login(admin)
     assert client.get(reverse("accounts:employee_list")).status_code == 200
+
+
+def test_create_form_offers_general_staff_checked_by_default(client):
+    client.force_login(make_employee("H001", roles=[Role.HR]))
+    html = client.get(reverse("accounts:employee_create")).content.decode()
+    assert "一般職員" in html
+    assert (
+        'value="staff" checked' in html
+        or 'value="staff"\n' in html
+        or "checked" in html.split('value="staff"')[1][:40]
+    )
+
+
+def test_general_staff_creates_no_role_and_is_listed(client):
+    client.force_login(make_employee("H001", roles=[Role.HR]))
+    client.post(
+        reverse("accounts:employee_create"),
+        {"username": "E900", "name": "一般人", "email": "e900@example.com", "roles": ["staff"]},
+    )
+    emp = Employee.objects.get(username="E900")
+    assert emp.role_set() == set()
+    assert emp.role_labels == ["一般職員"]
+    assert "一般職員" in client.get(reverse("accounts:employee_list")).content.decode()
+
+
+def test_general_staff_plus_hr_keeps_only_hr(client):
+    client.force_login(make_employee("H001", roles=[Role.HR]))
+    client.post(
+        reverse("accounts:employee_create"),
+        {"username": "E901", "name": "兼人事", "email": "e901@example.com", "roles": ["staff", Role.HR]},
+    )
+    assert Employee.objects.get(username="E901").role_set() == {Role.HR}

@@ -13,9 +13,17 @@ def generate_temp_password() -> str:
     return "".join(secrets.choice(alphabet) for _ in range(12))
 
 
+STAFF = "staff"  # 一般職員：畫面選項，不另存角色（沒有其他角色的人就是一般職員）
+
+
 class EmployeeForm(forms.ModelForm):
     roles = forms.MultipleChoiceField(
-        label="角色", choices=Role.choices, required=False, widget=forms.CheckboxSelectMultiple
+        label="角色",
+        choices=[(STAFF, "一般職員"), *Role.choices],
+        required=False,
+        initial=[STAFF],
+        widget=forms.CheckboxSelectMultiple,
+        help_text="所有人都可以請假；人事、總幹事、副總、系統管理員可複選。",
     )
 
     class Meta:
@@ -32,7 +40,7 @@ class EmployeeForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["email"].required = True
         if self.instance.pk:
-            self.fields["roles"].initial = list(self.instance.role_set())
+            self.fields["roles"].initial = list(self.instance.role_set()) or [STAFF]
 
     def save(self, commit=True):
         employee = super().save(commit=commit)
@@ -41,7 +49,7 @@ class EmployeeForm(forms.ModelForm):
         return employee
 
     def save_roles(self, employee):
-        wanted = set(self.cleaned_data.get("roles") or [])
+        wanted = set(self.cleaned_data.get("roles") or []) - {STAFF}
         EmployeeRole.objects.filter(employee=employee).exclude(role__in=wanted).delete()
         for role in wanted - set(employee.roles.values_list("role", flat=True)):
             EmployeeRole.objects.create(employee=employee, role=role)
