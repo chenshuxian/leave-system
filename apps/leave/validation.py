@@ -9,8 +9,9 @@ from django.utils import timezone
 from apps.calendar.services import load_calendar
 from apps.calendar.worktime import LeaveTimeError, compute_leave_hours, format_hours
 
-from .models import LeaveBalance, LeaveRequest, LeaveType, QuotaKind
-from .services import ensure_balances, quota_for
+from .models import LeaveRequest, LeaveType, QuotaKind
+from .services import quota_for
+from .special_rules import RequestInput, check_balances, check_special
 
 ALLOWED_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png"}
 MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
@@ -60,33 +61,14 @@ def check_substitute(applicant, substitute, start, end) -> list[str]:
     return errors
 
 
-def balances_to_reserve(applicant, leave_type: LeaveType, year: int) -> list[LeaveBalance]:
-    """送出時要保留時數的餘額列：本身有年度額度者扣本身，併入其他假別者也扣上層。"""
-    if not leave_type.has_yearly_balance and not (leave_type.parent and leave_type.parent.has_yearly_balance):
-        return []
-    balances = ensure_balances(applicant, year)
-    rows = []
-    if leave_type.has_yearly_balance:
-        rows.append(balances[leave_type.code])
-    if leave_type.parent and leave_type.parent.code in balances:
-        rows.append(balances[leave_type.parent.code])
-    return rows
-
-
-def check_balance(applicant, leave_type, hours, year) -> list[str]:
-    errors = []
-    for bal in balances_to_reserve(applicant, leave_type, year):
-        if hours > bal.remaining_hours:
-            errors.append(
-                f"{bal.leave_type.name}剩餘 {format_hours(bal.remaining_hours)}，不足 {format_hours(hours)}。"
-            )
+def check_per_request_cap(leave_type, hours) -> list[str]:
     if (
         leave_type.quota_kind == QuotaKind.PER_EVENT
         and leave_type.quota_hours
         and hours > leave_type.quota_hours
     ):
-        errors.append(f"{leave_type.name}每次最多 {format_hours(leave_type.quota_hours)}。")
-    return errors
+        return [f"{leave_type.name}每次最多 {format_hours(leave_type.quota_hours)}。"]
+    return []
 
 
 def check_eligibility(applicant, leave_type, year) -> list[str]:
@@ -110,17 +92,40 @@ def check_attachment_files(files) -> list[str]:
     return errors
 
 
-def validate_request(applicant, leave_type, start, end, substitute, files=()) -> tuple[int | None, list[str]]:
-    """執行全部基本檢核。回傳（時數, 錯誤清單）。"""
+def build_input(applicant, leave_type, start, end, hours, extra=None, attachment_count=0) -> RequestInput:
+    extra = extra or {}
+    return RequestInput(
+        applicant=applicant,
+        leave_type=leave_type,
+        start=_local_naive(start),
+        end=_local_naive(end),
+        hours=hours,
+        event_date=extra.get("event_date"),
+        relation=extra.get("relation") or "",
+        pregnancy_weeks=extra.get("pregnancy_weeks"),
+        attachment_count=attachment_count,
+    )
+
+
+def validate_request(
+    applicant, leave_type, start, end, substitute, files=(), extra=None
+) -> tuple[int | None, list[str]]:
+    """執行全部檢核。回傳（時數, 錯誤清單）。extra 可含 event_date、relation、pregnancy_weeks。"""
     hours, errors = check_time_and_hours(leave_type, start, end)
     if hours is None:
         return None, errors
     year = _local_naive(start).year
     errors += check_eligibility(applicant, leave_type, year)
+    if errors:
+        return hours, errors
     if _local_naive(end).year != year:
         errors.append("請假期間不可跨年度，請分成兩張假單。")
     errors += check_overlap(applicant, start, end)
     errors += check_substitute(applicant, substitute, start, end)
-    errors += check_balance(applicant, leave_type, hours, year)
+    errors += check_per_request_cap(leave_type, hours)
     errors += check_attachment_files(files)
+    r = build_input(applicant, leave_type, start, end, hours, extra, attachment_count=len(files))
+    errors += check_special(r)
+    if not errors:
+        errors += check_balances(r)
     return hours, errors
