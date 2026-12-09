@@ -197,3 +197,29 @@ def test_general_staff_plus_hr_keeps_only_hr(client):
         {"username": "E901", "name": "兼人事", "email": "e901@example.com", "roles": ["staff", Role.HR]},
     )
     assert Employee.objects.get(username="E901").role_set() == {Role.HR}
+
+
+def test_create_form_defaults(client):
+    from django.utils import timezone
+
+    client.force_login(make_employee("H001", roles=[Role.HR]))
+    resp = client.get(reverse("accounts:employee_create"))
+    form = resp.context["form"]
+    today = timezone.localdate()
+    assert form["department"].value() == "工策會"
+    assert form["gender"].value() == "M"
+    assert form["hire_date"].value() == today
+    assert form["seniority_start_date"].value() == today
+    assert form["roles"].value() == ["staff"]
+    html = resp.content.decode()
+    assert 'list="email-suggestions"' in html and "gmail.com" in html
+    assert f'value="{today:%Y-%m-%d}"' in html
+
+
+def test_edit_form_keeps_existing_values(client):
+    client.force_login(make_employee("H001", roles=[Role.HR]))
+    emp = make_employee("E500", gender="F", department="企劃組")
+    form = client.get(reverse("accounts:employee_edit", args=[emp.pk])).context["form"]
+    assert form["gender"].value() == "F"
+    assert form["department"].value() == "企劃組"
+    assert form["hire_date"].value() is None
