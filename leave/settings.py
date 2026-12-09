@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.calendar",
     "apps.leave",
+    "apps.approval",
 ]
 
 MIDDLEWARE = [
