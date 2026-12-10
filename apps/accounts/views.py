@@ -6,7 +6,9 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import EmployeeForm, FirstLoginPasswordChangeForm, generate_temp_password
+from apps.notifications.emails import send_account_created, send_password_reset
+
+from .forms import COMMON_EMAIL_DOMAINS, EmployeeForm, FirstLoginPasswordChangeForm, generate_temp_password
 from .models import Employee, Role
 from .permissions import role_required
 
@@ -48,8 +50,17 @@ def employee_create(request):
             employee.must_change_password = True
             employee.save()
             form.save_roles(employee)
-        return render(request, "accounts/temp_password.html", {"employee": employee, "temp_password": temp})
-    return render(request, "accounts/employee_form.html", {"form": form, "title": "新增職員"})
+        sent = send_account_created(employee, temp)
+        return render(
+            request,
+            "accounts/temp_password.html",
+            {"employee": employee, "temp_password": temp, "sent": sent},
+        )
+    return render(
+        request,
+        "accounts/employee_form.html",
+        {"form": form, "title": "新增職員", "email_domains": COMMON_EMAIL_DOMAINS},
+    )
 
 
 @role_required(Role.HR, Role.ADMIN)
@@ -60,7 +71,11 @@ def employee_edit(request, pk):
         form.save()
         messages.success(request, f"已更新 {employee.name} 的資料。")
         return redirect("accounts:employee_list")
-    return render(request, "accounts/employee_form.html", {"form": form, "title": f"編輯 {employee.name}"})
+    return render(
+        request,
+        "accounts/employee_form.html",
+        {"form": form, "title": f"編輯 {employee.name}", "email_domains": COMMON_EMAIL_DOMAINS},
+    )
 
 
 @require_POST
@@ -71,4 +86,7 @@ def employee_reset_password(request, pk):
     employee.set_password(temp)
     employee.must_change_password = True
     employee.save(update_fields=["password", "must_change_password"])
-    return render(request, "accounts/temp_password.html", {"employee": employee, "temp_password": temp})
+    sent = send_password_reset(employee, temp)
+    return render(
+        request, "accounts/temp_password.html", {"employee": employee, "temp_password": temp, "sent": sent}
+    )

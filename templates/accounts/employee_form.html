@@ -4,8 +4,32 @@
 <div class="card" style="max-width: 640px;">
   <h1>{{ title }}</h1>
   <form method="post">{% csrf_token %}{{ form.as_p }}
+    <datalist id="email-suggestions"></datalist>
     <button class="btn" type="submit">儲存</button>
     <a class="btn secondary" href="{% url 'accounts:employee_list' %}">取消</a>
   </form>
 </div>
+{{ email_domains|json_script:"email-domains" }}
+<script>
+  // 輸入 Email 時，依 @ 前的帳號列出常用網域供選擇
+  (function () {
+    const input = document.getElementById("id_email");
+    const list = document.getElementById("email-suggestions");
+    const domains = JSON.parse(document.getElementById("email-domains").textContent);
+    if (!input || !list) return;
+    input.addEventListener("input", function () {
+      const value = input.value;
+      const at = value.indexOf("@");
+      const local = at === -1 ? value : value.slice(0, at);
+      const typed = at === -1 ? "" : value.slice(at + 1);
+      list.replaceChildren();
+      if (!local) return;
+      domains.filter((d) => d.startsWith(typed)).forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = local + "@" + d;
+        list.appendChild(opt);
+      });
+    });
+  })();
+</script>
 {% endblock %}
