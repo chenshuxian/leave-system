@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}我的假單{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>我的假單</h1>
+  <p><a class="btn" href="{% url 'leave:apply' %}">申請請假</a></p>
+  <table>
+    <thead><tr><th>假別</th><th>期間</th><th>時數</th><th>代理人</th><th>狀態</th></tr></thead>
+    <tbody>
+    {% for r in requests %}
+      <tr>
+        <td><a href="{% url 'leave:detail' r.pk %}">{{ r.leave_type.name }}</a></td>
+        <td>{{ r.start|date:"Y-m-d H:i" }} 至 {{ r.end|date:"Y-m-d H:i" }}</td>
+        <td>{{ r.hours }} 小時</td><td>{{ r.substitute.name }}</td><td>{{ r.get_status_display }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">尚無假單。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

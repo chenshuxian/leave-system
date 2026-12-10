@@ -105,3 +105,93 @@ class LeaveBalance(models.Model):
     @property
     def remaining_hours(self) -> int:
         return self.total_hours - self.used_hours - self.reserved_hours
+
+
+class RequestStatus(models.TextChoices):
+    PENDING_SUBSTITUTE = "pending_substitute", "待代理人核定"
+    PENDING_HR = "pending_hr", "待人事確認"
+    PENDING_DIRECTOR = "pending_director", "待總幹事核可"
+    APPROVED = "approved", "已核准"
+    REJECTED = "rejected", "已退回"
+    WITHDRAWN = "withdrawn", "已撤回"
+
+
+ACTIVE_STATUSES = (
+    RequestStatus.PENDING_SUBSTITUTE,
+    RequestStatus.PENDING_HR,
+    RequestStatus.PENDING_DIRECTOR,
+    RequestStatus.APPROVED,
+)
+PENDING_STATUSES = ACTIVE_STATUSES[:3]
+
+
+class LeaveRequestQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(status__in=ACTIVE_STATUSES)
+
+    def overlapping(self, start, end):
+        return self.filter(start__lt=end, end__gt=start)
+
+
+class LeaveRequest(models.Model):
+    applicant = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="leave_requests",
+        verbose_name="申請人",
+    )
+    leave_type = models.ForeignKey(LeaveType, on_delete=models.PROTECT, verbose_name="假別")
+    start = models.DateTimeField("開始")
+    end = models.DateTimeField("結束")
+    hours = models.PositiveIntegerField("時數")
+    reason = models.TextField("事由")
+    substitute = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="substitute_requests",
+        verbose_name="代理人",
+    )
+    status = models.CharField("狀態", max_length=30, choices=RequestStatus.choices)
+    created_at = models.DateTimeField("建立時間", auto_now_add=True)
+    submitted_at = models.DateTimeField("送出時間", null=True, blank=True)
+
+    objects = LeaveRequestQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "假單"
+        verbose_name_plural = "假單"
+        ordering = ["-start"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(end__gt=models.F("start")), name="end_after_start")
+        ]
+
+    def __str__(self):
+        return f"{self.applicant.name} {self.leave_type.name} {self.start:%Y-%m-%d}"
+
+    @property
+    def balance_year(self) -> int:
+        from django.utils import timezone
+
+        return timezone.localtime(self.start).year
+
+
+def attachment_path(instance, filename):
+    import uuid
+    from pathlib import Path
+
+    ext = Path(filename).suffix.lower()
+    return f"leave_attachments/{instance.request_id}/{uuid.uuid4().hex}{ext}"
+
+
+class Attachment(models.Model):
+    request = models.ForeignKey(LeaveRequest, on_delete=models.CASCADE, related_name="attachments")
+    file = models.FileField("檔案", upload_to=attachment_path)
+    original_name = models.CharField("原始檔名", max_length=200)
+    uploaded_at = models.DateTimeField("上傳時間", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "附件"
+        verbose_name_plural = "附件"
+
+    def __str__(self):
+        return self.original_name

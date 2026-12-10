@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}申請請假{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 720px;">
+  <h1>申請請假</h1>
+  {% if errors %}
+    <div class="messages"><ul class="errorlist">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  <p class="helptext">上班時段 08:00–12:00、13:30–17:30，以整點小時為單位；8 小時為 1 日。</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p>
+      {{ form.leave_type.label_tag }}<br>{{ form.leave_type }} {{ form.leave_type.errors }}
+    </p>
+    <table style="font-size:.875rem; margin-bottom: 1rem;">
+      <thead><tr><th>假別</th><th>剩餘</th><th>規則</th></tr></thead>
+      <tbody>{% for t in types %}<tr><td>{{ t.name }}</td><td>{% for k, v in remaining.items %}{% if k == t.pk %}{{ v }}{% endif %}{% endfor %}</td><td class="helptext">{{ t.description }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <p>{{ form.start.label_tag }}<br>{{ form.start }} {{ form.start.errors }}</p>
+    <p>{{ form.end.label_tag }}<br>{{ form.end }} {{ form.end.errors }}</p>
+    <p>{{ form.substitute.label_tag }}<br>{{ form.substitute }} {{ form.substitute.errors }}</p>
+    <p>{{ form.reason.label_tag }}<br>{{ form.reason }} {{ form.reason.errors }}</p>
+    <p>{{ form.attachments.label_tag }}<br>{{ form.attachments }}<span class="helptext">{{ form.attachments.help_text }}</span>{{ form.attachments.errors }}</p>
+    <button class="btn" type="submit">送出</button>
+  </form>
+</div>
+{% endblock %}
