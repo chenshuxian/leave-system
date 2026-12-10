@@ -124,9 +124,12 @@ def import_employees(uploaded) -> ImportResult:
     errors = result.errors
     plans = []
     seen = set()
+    protected = set(Employee.objects.filter(is_superuser=True).values_list("username", flat=True))
     for line, r in rows:
         before = len(errors)
         no, name, email = r["員工編號"], r["姓名"], r["Email"]
+        if no in protected:
+            errors.append(f"第 {line} 列：{no} 是系統管理員帳號，不能用匯入修改。")
         if not no:
             errors.append(f"第 {line} 列：員工編號必填。")
         elif no in seen:

@@ -130,3 +130,11 @@ def test_balances_report_and_csv(client, org):
 def test_balances_bad_year_falls_back(client, org):
     client.force_login(org["hr"])
     assert client.get(reverse(BAL_URL), {"year": "abc"}).status_code == 200
+
+
+@pytest.mark.parametrize("raw", ["=1+1", "+1", "-1", "@SUM(A1)", "\t=1", "\r=1"])
+def test_safe_guards_formula_prefixes(raw):
+    from apps.reports.views import _safe
+
+    assert _safe(raw) == "'" + raw
+    assert _safe("一般事由") == "一般事由"

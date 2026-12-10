@@ -24,9 +24,9 @@ def _csv_response(filename: str) -> tuple[HttpResponse, csv.writer]:
 
 
 def _safe(value) -> str:
-    """避免 CSV 公式注入：以 = + - @ 開頭的文字前面加單引號。"""
+    """避免 CSV 公式注入：以 = + - @ 或定位、換行字元開頭的文字前面加單引號。"""
     text = "" if value is None else str(value)
-    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
 
 def _local(dt) -> str:
@@ -67,7 +67,7 @@ def requests_report(request):
                     _safe(r.applicant.username),
                     _safe(r.applicant.name),
                     _safe(r.applicant.department),
-                    r.leave_type.name,
+                    _safe(r.leave_type.name),
                     _local(r.start),
                     _local(r.end),
                     r.hours,
