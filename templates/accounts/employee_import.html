@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}CSV 匯入{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>CSV 匯入</h1>
+  <p>先下載範本，用 Excel 填好後另存為 CSV 再上傳。只要有任何一列錯誤，系統會列出所有錯誤、<strong>一筆都不寫入</strong>，修正後重新上傳即可。</p>
+  <ul>
+    <li><strong>職員</strong>：<a href="?template=employees">下載職員範本</a>。員工編號已存在的會更新資料（不動密碼），新的會建立帳號並產生暫時密碼。角色可填 人事、總幹事、副總、管理員（多個用「、」分隔），空白為一般職員；單位空白為工策會。</li>
+    <li><strong>已用假別</strong>：<a href="?template=usage">下載已用假別範本</a>。填系統上線前（系統外）已請的時數（8 小時 = 1 日），系統會再加上系統內已核准的時數；重複匯入會以最新檔案為準。休假可另填前年保留時數。</li>
+  </ul>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <p>
+      <label><input type="radio" name="kind" value="employees" {% if kind == "employees" %}checked{% endif %}> 職員</label>
+      <label style="margin-left:1rem"><input type="radio" name="kind" value="usage" {% if kind == "usage" %}checked{% endif %}> 已用假別</label>
+    </p>
+    <p><input type="file" name="file" accept=".csv,text/csv" required></p>
+    <button class="btn" type="submit">上傳並匯入</button>
+  </form>
+</div>
+
+{% if file_error %}
+<div class="card" style="background:#fbebeb;"><p>{{ file_error }}</p></div>
+{% endif %}
+
+{% if result %}
+  {% if result.errors %}
+  <div class="card" style="background:#fbebeb;">
+    <h2>有 {{ result.errors|length }} 個錯誤，未寫入任何資料</h2>
+    <ul>{% for e in result.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% else %}
+  <div class="card" style="background:#e5f4e4;">
+    <h2>匯入完成</h2>
+    {% if kind == "employees" %}
+      <p>新增 {{ created|length }} 人，更新 {{ result.updated|length }} 人。</p>
+    {% else %}
+      <p>已更新 {{ result.balances }} 筆假別餘額。</p>
+    {% endif %}
+  </div>
+  {% if created %}
+  <div class="card">
+    <h2>新帳號暫時密碼</h2>
+    <p>這些密碼只會顯示這一次。通知信沒寄出的，請自行把員工編號與暫時密碼交給本人；對方第一次登入時必須改密碼。</p>
+    <table>
+      <thead><tr><th>員工編號</th><th>姓名</th><th>暫時密碼</th><th>通知信</th></tr></thead>
+      <tbody>
+      {% for c in created %}
+        <tr>
+          <td>{{ c.employee.username }}</td><td>{{ c.employee.name }}</td>
+          <td style="font-family: monospace;">{{ c.temp_password }}</td>
+          <td>{% if c.sent %}已寄到 {{ c.employee.email }}{% else %}未寄出{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -90,3 +90,43 @@ def employee_reset_password(request, pk):
     return render(
         request, "accounts/temp_password.html", {"employee": employee, "temp_password": temp, "sent": sent}
     )
+
+
+@role_required(Role.HR, Role.ADMIN)
+def employee_import(request):
+    from django.http import HttpResponse
+
+    from . import importing
+
+    templates = {
+        "employees": (importing.EMPLOYEE_HEADERS, importing.EMPLOYEE_SAMPLE, "employees_template.csv"),
+        "usage": (importing.USAGE_HEADERS, importing.USAGE_SAMPLE, "leave_usage_template.csv"),
+    }
+    if request.GET.get("template") in templates:
+        headers, sample, filename = templates[request.GET["template"]]
+        resp = HttpResponse(importing.template_csv(headers, sample), content_type="text/csv; charset=utf-8")
+        resp["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return resp
+
+    context = {"kind": request.POST.get("kind", "employees")}
+    if request.method == "POST":
+        upload = request.FILES.get("file")
+        kind = context["kind"]
+        if kind not in templates:
+            context["file_error"] = "請選擇匯入類型。"
+        elif upload is None:
+            context["file_error"] = "請選擇要上傳的 CSV 檔。"
+        else:
+            try:
+                result = (importing.import_employees if kind == "employees" else importing.import_usage)(
+                    upload
+                )
+            except importing.ImportFileError as exc:
+                context["file_error"] = str(exc)
+            else:
+                context["result"] = result
+                context["created"] = [
+                    {"employee": emp, "temp_password": temp, "sent": send_account_created(emp, temp)}
+                    for emp, temp in result.created
+                ]
+    return render(request, "accounts/employee_import.html", context)
