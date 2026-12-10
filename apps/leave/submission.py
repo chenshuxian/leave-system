@@ -52,4 +52,7 @@ def submit_request(
     for bal, h in plan:
         BalanceReservation.objects.create(request=req, balance=bal, hours=h)
         LeaveBalance.objects.filter(pk=bal.pk).update(reserved_hours=F("reserved_hours") + h)
+    from apps.approval.workflow import record_submit
+
+    record_submit(req)
     return req
