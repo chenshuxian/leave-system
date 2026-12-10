@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}假別餘額總覽{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ year }} 年假別餘額總覽</h1>
+  <form method="get" style="display:flex; gap:.75rem; align-items:flex-end;">
+    <div><label for="year">年度</label><br><input id="year" type="number" name="year" value="{{ year }}" min="2000" max="2100"></div>
+    <button class="btn" type="submit">查詢</button>
+    <button class="btn secondary" type="submit" name="export" value="csv">匯出 CSV</button>
+  </form>
+  <p class="helptext">每格為「剩餘／總額度」小時；簽核中的時數已先扣除。</p>
+  <table>
+    <thead><tr><th>人員</th>{% for t in types %}<th>{{ t.name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row.employee.name }}</td>{% for b in row.cells %}<td>{% if b %}{{ b.remaining_hours }}／{{ b.total_hours }}{% endif %}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

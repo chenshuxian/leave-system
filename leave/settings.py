@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.leave",
     "apps.approval",
     "apps.notifications",
+    "apps.reports",
 ]
 
 MIDDLEWARE = [

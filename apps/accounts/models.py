@@ -82,6 +82,10 @@ class Employee(AbstractUser):
         return self.has_role(Role.HR)
 
     @property
+    def can_view_reports(self) -> bool:
+        return self.is_superuser or bool(self.role_set() & {Role.HR, Role.DIRECTOR, Role.DEPUTY, Role.ADMIN})
+
+    @property
     def role_labels(self) -> list[str]:
         return [Role(r).label for r in sorted(self.role_set())] or ["一般職員"]
 

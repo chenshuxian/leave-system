@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}請假查詢{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>請假查詢</h1>
+  <form method="get" style="display:flex; flex-wrap:wrap; gap:.75rem; align-items:flex-end;">
+    {% for f in form %}<div>{{ f.label_tag }}<br>{{ f }}</div>{% endfor %}
+    <div><button class="btn" type="submit">查詢</button></div>
+    <div><button class="btn secondary" type="submit" name="export" value="csv">匯出 CSV（Excel 可開）</button></div>
+  </form>
+  {{ form.non_field_errors }}
+  <p>共 {{ count }} 筆，合計 {{ total_text }}。</p>
+  <table>
+    <thead><tr><th>人員</th><th>假別</th><th>期間</th><th>時數</th><th>代理人</th><th>狀態</th></tr></thead>
+    <tbody>
+    {% for r in requests %}
+      <tr>
+        <td><a href="{% url 'leave:detail' r.pk %}">{{ r.applicant.name }}</a></td>
+        <td>{{ r.leave_type.name }}</td>
+        <td>{{ r.start|date:"Y-m-d H:i" }} 至 {{ r.end|date:"Y-m-d H:i" }}</td>
+        <td>{{ r.hours }} 小時</td><td>{{ r.substitute.name }}</td><td>{{ r.get_status_display }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">沒有符合條件的假單。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -33,6 +33,7 @@
       <a href="{% url 'leave:apply' %}">申請請假</a>
       <a href="{% url 'leave:my_requests' %}">我的假單</a>
       <a href="{% url 'leave:my_balances' %}">我的假別</a>
+      {% if user.can_view_reports %}<a href="{% url 'reports:requests' %}">請假查詢</a><a href="{% url 'reports:balances' %}">餘額總覽</a>{% endif %}
       {% if user.is_hr or user.is_superuser %}<a href="{% url 'admin:index' %}">後台設定</a>{% endif %}
       {% if user.is_hr or user.is_superuser %}<a href="{% url 'accounts:employee_list' %}">職員管理</a>{% endif %}
       <a href="{% url 'accounts:password_change' %}">{{ user.name }}</a>
