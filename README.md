@@ -13,6 +13,14 @@ docker compose up --build
 - 網站：http://localhost:8000
 - 測試信箱（Mailpit）：http://localhost:8025
 
+第一次啟動後，建立第一個管理員帳號（帳號即員工編號）：
+
+```
+docker compose exec web python manage.py createsuperuser
+```
+
+用這個帳號登入後，到「職員管理」新增職員；系統會產生暫時密碼，職員第一次登入時必須改密碼。
+
 展示用的密碼與金鑰寫在 `docker-compose.yml` 的預設值，只適用展示；正式環境請用環境變數 `DJANGO_SECRET_KEY`、`POSTGRES_PASSWORD` 覆寫。
 
 ## 本機開發

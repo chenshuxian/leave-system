@@ -5,6 +5,9 @@ from django.urls import reverse
 
 @pytest.mark.django_db
 def test_home_page_renders_in_traditional_chinese(client):
+    from tests.factories import make_employee
+
+    client.force_login(make_employee())
     resp = client.get(reverse("core:home"))
     assert resp.status_code == 200
     assert "工策會請假系統" in resp.content.decode()

@@ -6,14 +6,39 @@
   <title>{% block title %}請假系統{% endblock %}｜工策會</title>
   <style>
     body { font-family: system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; color: #1f2328; background: #f6f7f9; }
-    header { background: #1f4e79; color: #fff; padding: 0.75rem 1.5rem; }
-    header a { color: #fff; text-decoration: none; font-weight: 600; }
+    header { background: #1f4e79; color: #fff; padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 1.25rem; }
+    header a, header button.link { color: #fff; text-decoration: none; }
+    header .brand { font-weight: 600; margin-right: auto; }
+    header form { margin: 0; }
+    button.link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
     main { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }
-    .card { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .card { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 1rem; }
+    .messages { list-style: none; padding: 0; }
+    .messages li { background: #e5f4e4; border-radius: 6px; padding: .75rem 1rem; margin-bottom: .5rem; }
+    .messages li.error { background: #fbebeb; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e5e7eb; }
+    .btn { display: inline-block; background: #1f4e79; color: #fff; border: 0; border-radius: 6px; padding: .5rem 1rem; font: inherit; cursor: pointer; text-decoration: none; }
+    .btn.secondary { background: #6b7280; }
+    form p { margin: .75rem 0; }
+    .errorlist { color: #b42318; padding-left: 1rem; }
+    .helptext { color: #6b7280; font-size: .875rem; display: block; }
   </style>
 </head>
 <body>
-  <header><a href="/">工策會請假系統</a></header>
-  <main>{% block content %}{% endblock %}</main>
+  <header>
+    <a class="brand" href="/">工策會請假系統</a>
+    {% if user.is_authenticated %}
+      {% if user.is_hr or user.is_superuser %}<a href="{% url 'accounts:employee_list' %}">職員管理</a>{% endif %}
+      <a href="{% url 'accounts:password_change' %}">{{ user.name }}</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link" type="submit">登出</button></form>
+    {% endif %}
+  </header>
+  <main>
+    {% if messages %}
+      <ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>
