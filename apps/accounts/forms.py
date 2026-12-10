@@ -4,6 +4,7 @@ from django import forms
 from django.contrib.auth.forms import PasswordChangeForm
 
 from .models import Employee, EmployeeRole, Role
+from .services import sync_hr_access
 
 
 def generate_temp_password() -> str:
@@ -45,6 +46,7 @@ class EmployeeForm(forms.ModelForm):
         for role in wanted - set(employee.roles.values_list("role", flat=True)):
             EmployeeRole.objects.create(employee=employee, role=role)
         employee.__dict__.pop("_role_cache", None)
+        sync_hr_access(employee)
 
 
 class FirstLoginPasswordChangeForm(PasswordChangeForm):
