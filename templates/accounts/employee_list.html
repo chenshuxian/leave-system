@@ -3,7 +3,7 @@
 {% block content %}
 <div class="card">
   <h1>職員管理</h1>
-  <p><a class="btn" href="{% url 'accounts:employee_create' %}">新增職員</a></p>
+  <p><a class="btn" href="{% url 'accounts:employee_create' %}">新增職員</a> <a class="btn" href="{% url 'accounts:employee_import' %}">CSV 匯入</a></p>
   <table>
     <thead><tr><th>員工編號</th><th>姓名</th><th>單位</th><th>角色</th><th>到職日</th><th></th></tr></thead>
     <tbody>
