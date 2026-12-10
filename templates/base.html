@@ -29,6 +29,7 @@
   <header>
     <a class="brand" href="/">工策會請假系統</a>
     {% if user.is_authenticated %}
+      <a href="{% url 'approval:inbox' %}">待我處理</a>
       <a href="{% url 'leave:apply' %}">申請請假</a>
       <a href="{% url 'leave:my_requests' %}">我的假單</a>
       <a href="{% url 'leave:my_balances' %}">我的假別</a>

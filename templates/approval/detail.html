@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}假單{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 760px;">
+  <h1>{{ req.applicant.name }} 的{{ req.leave_type.name }}</h1>
+  <table>
+    <tr><th>狀態</th><td><strong>{{ req.get_status_display }}</strong></td></tr>
+    <tr><th>期間</th><td>{{ req.start|date:"Y-m-d H:i" }} 至 {{ req.end|date:"Y-m-d H:i" }}</td></tr>
+    <tr><th>時數</th><td>{{ hours_text }}</td></tr>
+    {% if req.event_date %}<tr><th>事由日期</th><td>{{ req.event_date|date:"Y-m-d" }}</td></tr>{% endif %}
+    {% if req.relation %}<tr><th>親屬關係</th><td>{{ req.get_relation_display }}</td></tr>{% endif %}
+    {% if req.pregnancy_weeks %}<tr><th>懷孕週數</th><td>{{ req.pregnancy_weeks }} 週</td></tr>{% endif %}
+    <tr><th>代理人</th><td>{{ req.substitute.name }}</td></tr>
+    <tr><th>事由</th><td>{{ req.reason|linebreaksbr }}</td></tr>
+    <tr><th>附件</th><td>{% for a in req.attachments.all %}<a href="{% url 'approval:attachment' a.pk %}">{{ a.original_name }}</a>{% if not forloop.last %}、{% endif %}{% empty %}無{% endfor %}</td></tr>
+  </table>
+</div>
+
+<div class="card" style="max-width: 760px;">
+  <h2>簽核紀錄</h2>
+  <table>
+    <thead><tr><th>時間</th><th>關卡</th><th>簽核人</th><th>動作</th><th>意見</th></tr></thead>
+    <tbody>
+    {% for s in steps %}
+      <tr>
+        <td>{{ s.created_at|date:"Y-m-d H:i" }}</td>
+        <td>{{ s.get_stage_display }}{% if s.on_behalf %}（副總代簽）{% endif %}</td>
+        <td>{{ s.actor.name }}{% if s.actor_id in doubles and s.action == "approve" %} <span style="color:#b54708">⚠ 同一人簽兩關</span>{% endif %}</td>
+        <td>{{ s.get_action_display }}</td>
+        <td>{{ s.comment|linebreaksbr }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if can_act %}
+<div class="card" style="max-width: 760px;">
+  <h2>簽核</h2>
+  <form method="post" action="{% url 'approval:act' req.pk %}">
+    {% csrf_token %}
+    <p><label for="comment">意見（退回時必填）</label><br><textarea id="comment" name="comment" rows="3" style="width:100%"></textarea></p>
+    <button class="btn" type="submit" name="action" value="approve">核可</button>
+    <button class="btn secondary" type="submit" name="action" value="reject">退回</button>
+  </form>
+</div>
+{% endif %}
+
+{% if can_withdraw %}
+<div class="card" style="max-width: 760px;">
+  <form method="post" action="{% url 'approval:act' req.pk %}">
+    {% csrf_token %}
+    <button class="btn secondary" type="submit" name="action" value="withdraw">撤回這張假單</button>
+    <span class="helptext">撤回後保留的時數會釋放，簽核紀錄仍會保存。</span>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
