@@ -1,34 +1,47 @@
 {% extends "base.html" %}
 {% block title %}申請請假{% endblock %}
 {% block content %}
-<div class="card" style="max-width: 720px;">
-  <h1>申請請假</h1>
-  {% if errors %}
-    <div class="messages"><ul class="errorlist">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
-  {% endif %}
-  <p class="helptext">上班時段 08:00–12:00、13:30–17:30，以整點小時為單位；8 小時為 1 日。</p>
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
-    <p>
-      {{ form.leave_type.label_tag }}<br>{{ form.leave_type }} {{ form.leave_type.errors }}
-    </p>
-    <table style="font-size:.875rem; margin-bottom: 1rem;">
-      <thead><tr><th>假別</th><th>剩餘</th><th>規則</th></tr></thead>
-      <tbody>{% for t in types %}<tr><td>{{ t.name }}</td><td>{% for k, v in remaining.items %}{% if k == t.pk %}{{ v }}{% endif %}{% endfor %}</td><td class="helptext">{{ t.description }}</td></tr>{% endfor %}</tbody>
-    </table>
-    <p>{{ form.start.label_tag }}<br>{{ form.start }} {{ form.start.errors }}</p>
-    <p>{{ form.end.label_tag }}<br>{{ form.end }} {{ form.end.errors }}</p>
-    <fieldset style="border:1px solid #e5e7eb; border-radius:6px; padding:.5rem 1rem;">
-      <legend class="helptext">婚假、喪假、產假類、陪產假、流產假需填</legend>
-      <p>{{ form.event_date.label_tag }}<br>{{ form.event_date }}<span class="helptext">{{ form.event_date.help_text }}</span>{{ form.event_date.errors }}</p>
-      <p>{{ form.relation.label_tag }}<br>{{ form.relation }} {{ form.relation.errors }}</p>
-      <p>{{ form.pregnancy_weeks.label_tag }}<br>{{ form.pregnancy_weeks }} {{ form.pregnancy_weeks.errors }}</p>
-    </fieldset>
-    <p>{{ form.substitute.label_tag }}<br>{{ form.substitute }} {{ form.substitute.errors }}</p>
-    <p>{{ form.reason.label_tag }}<br>{{ form.reason }} {{ form.reason.errors }}</p>
-    <p>{{ form.attachments.label_tag }}<br>{{ form.attachments }}<span class="helptext">{{ form.attachments.help_text }}</span>{{ form.attachments.errors }}</p>
-    <button class="btn" type="submit">送出</button>
-  </form>
+<div class="page-head">
+  <div><h1>申請請假</h1><p>上班時段 08:00–12:00、13:30–17:30，以整點小時為單位；8 小時為 1 日。</p></div>
+</div>
+<div class="grid grid--main">
+  <div class="card">
+    {% if errors %}
+      <div class="notice error" role="alert"><div><strong>這張假單還不能送出：</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="field">{{ form.leave_type.label_tag }}{{ form.leave_type }}{{ form.leave_type.errors }}</div>
+      <div class="field-row">
+        <div class="field">{{ form.start.label_tag }}{{ form.start }}{{ form.start.errors }}</div>
+        <div class="field">{{ form.end.label_tag }}{{ form.end }}{{ form.end.errors }}</div>
+      </div>
+      <div class="field">{{ form.substitute.label_tag }}{{ form.substitute }}{{ form.substitute.errors }}</div>
+      <div class="field">{{ form.reason.label_tag }}{{ form.reason }}{{ form.reason.errors }}</div>
+      <fieldset>
+        <legend>婚假、喪假、產假類、陪產假、流產假才需填</legend>
+        <div class="field-row">
+          <div class="field">{{ form.event_date.label_tag }}{{ form.event_date }}{{ form.event_date.errors }}</div>
+          <div class="field">{{ form.relation.label_tag }}{{ form.relation }}{{ form.relation.errors }}</div>
+          <div class="field">{{ form.pregnancy_weeks.label_tag }}{{ form.pregnancy_weeks }}{{ form.pregnancy_weeks.errors }}</div>
+        </div>
+        <p class="helptext">{{ form.event_date.help_text }}</p>
+      </fieldset>
+      <div class="field">{{ form.attachments.label_tag }}{{ form.attachments }}<span class="helptext">{{ form.attachments.help_text }}</span>{{ form.attachments.errors }}</div>
+      <div class="btn-row"><button class="btn" type="submit">送出假單</button><a class="btn secondary" href="{% url 'leave:my_requests' %}">取消</a></div>
+    </form>
+  </div>
+  <aside class="card card--flush" aria-labelledby="types-h">
+    <div class="card__head"><h2 id="types-h">可申請的假別</h2></div>
+    <ul class="balance-list" style="padding: 0 var(--s6)">
+      {% for t in types %}
+      <li>
+        <div class="row"><span class="name">{{ t.name }}</span><span class="value">{% for k, v in remaining.items %}{% if k == t.pk %}剩 {{ v }}{% endif %}{% endfor %}</span></div>
+        <span class="helptext">{{ t.description }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
 </div>
 {% endblock %}

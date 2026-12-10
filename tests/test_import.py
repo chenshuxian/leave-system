@@ -61,7 +61,7 @@ def test_import_employees_creates_and_updates(client, hr):
     assert a2.check_password("Init-Pass-123")  # 既有帳號密碼不變
     assert len(mail.outbox) == 1 and mail.outbox[0].to == ["a001@example.com"]
     # 暫時密碼可登入
-    temp = html.split('font-family: monospace;">')[1].split("<")[0]
+    temp = html.split('<td class="mono">')[1].split("<")[0]
     assert a1.check_password(temp)
 
 

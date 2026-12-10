@@ -1,50 +1,47 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}請假系統{% endblock %}｜工策會</title>
-  <style>
-    body { font-family: system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; color: #1f2328; background: #f6f7f9; }
-    header { background: #1f4e79; color: #fff; padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 1.25rem; }
-    header a, header button.link { color: #fff; text-decoration: none; }
-    header .brand { font-weight: 600; margin-right: auto; }
-    header form { margin: 0; }
-    button.link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
-    main { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }
-    .card { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 1rem; }
-    .messages { list-style: none; padding: 0; }
-    .messages li { background: #e5f4e4; border-radius: 6px; padding: .75rem 1rem; margin-bottom: .5rem; }
-    .messages li.error { background: #fbebeb; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e5e7eb; }
-    .btn { display: inline-block; background: #1f4e79; color: #fff; border: 0; border-radius: 6px; padding: .5rem 1rem; font: inherit; cursor: pointer; text-decoration: none; }
-    .btn.secondary { background: #6b7280; }
-    form p { margin: .75rem 0; }
-    .errorlist { color: #b42318; padding-left: 1rem; }
-    .helptext { color: #6b7280; font-size: .875rem; display: block; }
-  </style>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
 </head>
 <body>
-  <header>
-    <a class="brand" href="/">工策會請假系統</a>
-    {% if user.is_authenticated %}
-      <a href="{% url 'approval:inbox' %}">待我處理</a>
-      <a href="{% url 'leave:apply' %}">申請請假</a>
-      <a href="{% url 'leave:my_requests' %}">我的假單</a>
-      <a href="{% url 'leave:my_balances' %}">我的假別</a>
-      {% if user.can_view_reports %}<a href="{% url 'reports:requests' %}">請假查詢</a><a href="{% url 'reports:balances' %}">餘額總覽</a>{% endif %}
-      {% if user.is_hr or user.is_superuser %}<a href="{% url 'admin:index' %}">後台設定</a>{% endif %}
-      {% if user.is_hr or user.is_superuser %}<a href="{% url 'accounts:employee_list' %}">職員管理</a>{% endif %}
-      <a href="{% url 'accounts:password_change' %}">{{ user.name }}</a>
-      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link" type="submit">登出</button></form>
-    {% endif %}
+  <a class="skip-link" href="#main">跳到主要內容</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="/"><span class="seal-mark" aria-hidden="true">假</span><span>工策會請假系統</span></a>
+      {% if user.is_authenticated and not user.must_change_password %}
+      {% with ns=request.resolver_match.namespace un=request.resolver_match.url_name %}
+      <nav class="nav" aria-label="主要功能">
+        <a href="{% url 'core:home' %}" {% if ns == 'core' %}aria-current="page"{% endif %}>首頁</a>
+        <a href="{% url 'approval:inbox' %}" {% if un == 'inbox' %}aria-current="page"{% endif %}>待我處理{% if nav_pending_count %}<span class="count" aria-label="{{ nav_pending_count }} 張">{{ nav_pending_count }}</span>{% endif %}</a>
+        <a href="{% url 'leave:apply' %}" {% if un == 'apply' %}aria-current="page"{% endif %}>申請請假</a>
+        <a href="{% url 'leave:my_requests' %}" {% if un == 'my_requests' %}aria-current="page"{% endif %}>我的假單</a>
+        <a href="{% url 'leave:my_balances' %}" {% if un == 'my_balances' %}aria-current="page"{% endif %}>我的假別</a>
+        {% if user.can_view_reports or user.is_hr or user.is_superuser %}<span class="nav__sep" aria-hidden="true"></span>{% endif %}
+        {% if user.can_view_reports %}<a href="{% url 'reports:requests' %}" {% if un == 'requests' %}aria-current="page"{% endif %}>請假查詢</a><a href="{% url 'reports:balances' %}" {% if un == 'balances' %}aria-current="page"{% endif %}>餘額總覽</a>{% endif %}
+        {% if user.is_hr or user.is_superuser %}<a href="{% url 'accounts:employee_list' %}" {% if ns == 'accounts' and un != 'password_change' %}aria-current="page"{% endif %}>職員管理</a>{% endif %}
+      </nav>
+      {% endwith %}
+      {% endif %}
+      {% if user.is_authenticated %}
+      <div class="user-menu">
+        {% if user.is_hr or user.is_superuser %}<a class="admin-link" href="{% url 'admin:index' %}">後台設定</a>{% endif %}
+        <a href="{% url 'accounts:password_change' %}" title="變更密碼">{{ user.name }}</a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">登出</button></form>
+      </div>
+      {% endif %}
+    </div>
   </header>
-  <main>
+  {% block body %}
+  <main id="main" class="page {% block page_class %}{% endblock %}">
     {% if messages %}
       <ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+  {% endblock %}
 </body>
 </html>

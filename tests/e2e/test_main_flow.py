@@ -51,7 +51,7 @@ def test_apply_and_full_approval(page: Page, demo):
 
     login(page, demo, "E001")
     page.goto(f"{demo}/leave/apply/")
-    page.get_by_label("假別").select_option(label="事假")
+    page.locator("#id_leave_type").select_option(label="事假")
     page.get_by_label("開始時間").fill(f"{day}T08:00")
     page.get_by_label("結束時間").fill(f"{day}T12:00")
     page.get_by_label("代理人").select_option(label="李美華（工策會）")

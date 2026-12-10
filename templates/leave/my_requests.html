@@ -1,22 +1,26 @@
 {% extends "base.html" %}
 {% block title %}我的假單{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>我的假單</h1>
-  <p><a class="btn" href="{% url 'leave:apply' %}">申請請假</a></p>
-  <table>
-    <thead><tr><th>假別</th><th>期間</th><th>時數</th><th>代理人</th><th>狀態</th></tr></thead>
-    <tbody>
-    {% for r in requests %}
-      <tr>
-        <td><a href="{% url 'leave:detail' r.pk %}">{{ r.leave_type.name }}</a></td>
-        <td>{{ r.start|date:"Y-m-d H:i" }} 至 {{ r.end|date:"Y-m-d H:i" }}</td>
-        <td>{{ r.hours }} 小時</td><td>{{ r.substitute.name }}</td><td>{{ r.get_status_display }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="5">尚無假單。</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="page-head">
+  <div><h1>我的假單</h1><p>點假別可以看簽核進度與紀錄。</p></div>
+  <a class="btn" href="{% url 'leave:apply' %}">申請請假</a>
+</div>
+<div class="card card--flush">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>假別</th><th>期間</th><th class="num">時數</th><th>代理人</th><th>狀態</th></tr></thead>
+      <tbody>
+      {% for r in requests %}
+        <tr>
+          <td><a href="{% url 'leave:detail' r.pk %}">{{ r.leave_type.name }}</a></td>
+          <td class="nowrap">{{ r.start|date:"Y-m-d H:i" }} 至 {{ r.end|date:"Y-m-d H:i" }}</td>
+          <td class="num">{{ r.hours }} 小時</td><td>{{ r.substitute.name }}</td><td>{% include "includes/status.html" %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="table-empty">尚無假單。<br><a href="{% url 'leave:apply' %}">申請請假</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

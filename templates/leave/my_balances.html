@@ -1,22 +1,30 @@
 {% extends "base.html" %}
 {% block title %}我的假別{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>{{ year }} 年我的假別</h1>
-  <table>
-    <thead><tr><th>假別</th><th>剩餘</th><th>說明</th></tr></thead>
-    <tbody>
-    {% for row in rows %}
-      <tr>
-        <td>{{ row.type.name }}</td>
-        <td>
-          {% if row.balance_text %}{{ row.balance_text }}{% if row.shared_text %}<span class="helptext">與{{ row.type.parent.name }}共用，{{ row.type.parent.name }}剩 {{ row.shared_text }}</span>{% endif %}
-          {% else %}依事由核給{% endif %}
-        </td>
-        <td class="helptext">{{ row.type.description }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="page-head">
+  <div><h1>{{ year }} 年我的假別</h1><p>只列出您有資格申請的假別；簽核中的時數已先扣除。</p></div>
+  <a class="btn" href="{% url 'leave:apply' %}">申請請假</a>
+</div>
+<div class="card card--flush">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>假別</th><th style="min-width: 12rem">剩餘</th><th>規則</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><strong>{{ row.type.name }}</strong></td>
+          <td>
+            {% if row.balance_text %}
+              {{ row.balance_text }}<span class="helptext">共 {{ row.total_text }}</span>
+              <div class="meter" role="img" aria-label="剩餘 {{ row.pct }}%"><span style="width: {{ row.pct }}%"></span></div>
+              {% if row.shared_text %}<span class="helptext">與{{ row.type.parent.name }}共用，{{ row.type.parent.name }}剩 {{ row.shared_text }}</span>{% endif %}
+            {% else %}<span class="helptext">依事由核給</span>{% endif %}
+          </td>
+          <td class="helptext">{{ row.type.description }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

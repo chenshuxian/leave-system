@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
+{% block page_class %}page--narrow{% endblock %}
 {% block content %}
-<div class="card" style="max-width: 640px;">
-  <h1>{{ title }}</h1>
+<div class="page-head"><div><h1>{{ title }}</h1></div></div>
+<div class="card">
   <form method="post">{% csrf_token %}{{ form.as_p }}
     <datalist id="email-suggestions"></datalist>
-    <button class="btn" type="submit">儲存</button>
-    <a class="btn secondary" href="{% url 'accounts:employee_list' %}">取消</a>
+    <div class="btn-row">
+      <button class="btn" type="submit">儲存</button>
+      <a class="btn secondary" href="{% url 'accounts:employee_list' %}">取消</a>
+    </div>
   </form>
 </div>
 {{ email_domains|json_script:"email-domains" }}

@@ -1,29 +1,35 @@
 {% extends "base.html" %}
 {% block title %}請假查詢{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>請假查詢</h1>
-  <form method="get" style="display:flex; flex-wrap:wrap; gap:.75rem; align-items:flex-end;">
-    {% for f in form %}<div>{{ f.label_tag }}<br>{{ f }}</div>{% endfor %}
-    <div><button class="btn" type="submit">查詢</button></div>
-    <div><button class="btn secondary" type="submit" name="export" value="csv">匯出 CSV（Excel 可開）</button></div>
+<div class="page-head">
+  <div><h1>請假查詢</h1><p>共 {{ count }} 筆，合計 {{ total_text }}。</p></div>
+  <a class="btn secondary" href="{% url 'reports:balances' %}">看餘額總覽</a>
+</div>
+<div class="card card--flush">
+  <form method="get" class="filter-bar">
+    {% for f in form %}<div>{{ f.label_tag }}{{ f }}</div>{% endfor %}
+    <div class="btn-row">
+      <button class="btn" type="submit">查詢</button>
+      <button class="btn secondary" type="submit" name="export" value="csv">匯出 CSV（Excel 可開）</button>
+    </div>
   </form>
-  {{ form.non_field_errors }}
-  <p>共 {{ count }} 筆，合計 {{ total_text }}。</p>
-  <table>
-    <thead><tr><th>人員</th><th>假別</th><th>期間</th><th>時數</th><th>代理人</th><th>狀態</th></tr></thead>
-    <tbody>
-    {% for r in requests %}
-      <tr>
-        <td><a href="{% url 'leave:detail' r.pk %}">{{ r.applicant.name }}</a></td>
-        <td>{{ r.leave_type.name }}</td>
-        <td>{{ r.start|date:"Y-m-d H:i" }} 至 {{ r.end|date:"Y-m-d H:i" }}</td>
-        <td>{{ r.hours }} 小時</td><td>{{ r.substitute.name }}</td><td>{{ r.get_status_display }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="6">沒有符合條件的假單。</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  {% if form.non_field_errors %}<div class="notice error" role="alert" style="margin: var(--s4) var(--s6) 0">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>人員</th><th>假別</th><th>期間</th><th class="num">時數</th><th>代理人</th><th>狀態</th></tr></thead>
+      <tbody>
+      {% for r in requests %}
+        <tr>
+          <td><a href="{% url 'leave:detail' r.pk %}">{{ r.applicant.name }}</a></td>
+          <td>{{ r.leave_type.name }}</td>
+          <td class="nowrap">{{ r.start|date:"Y-m-d H:i" }} 至 {{ r.end|date:"Y-m-d H:i" }}</td>
+          <td class="num">{{ r.hours }} 小時</td><td>{{ r.substitute.name }}</td><td>{% include "includes/status.html" %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="table-empty">沒有符合條件的假單。</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

@@ -1,25 +1,35 @@
 {% extends "base.html" %}
 {% block title %}職員管理{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>職員管理</h1>
-  <p><a class="btn" href="{% url 'accounts:employee_create' %}">新增職員</a> <a class="btn" href="{% url 'accounts:employee_import' %}">CSV 匯入</a></p>
-  <table>
-    <thead><tr><th>員工編號</th><th>姓名</th><th>單位</th><th>角色</th><th>到職日</th><th></th></tr></thead>
-    <tbody>
-    {% for e in employees %}
-      <tr>
-        <td>{{ e.username }}</td><td>{{ e.name }}</td><td>{{ e.department }}</td>
-        <td>{{ e.role_labels|join:"、" }}</td><td>{{ e.hire_date|default:"" }}</td>
-        <td>
-          <a href="{% url 'accounts:employee_edit' e.pk %}">編輯</a>
-          <form method="post" action="{% url 'accounts:employee_reset_password' e.pk %}" style="display:inline">{% csrf_token %}<button class="link" style="color:#1f4e79" type="submit">重設密碼</button></form>
-        </td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="6">尚無職員資料。</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="page-head">
+  <div><h1>職員管理</h1><p>建立帳號時系統會產生暫時密碼並寄通知信，職員第一次登入須改密碼。</p></div>
+  <div class="btn-row">
+    <a class="btn" href="{% url 'accounts:employee_create' %}">新增職員</a>
+    <a class="btn secondary" href="{% url 'accounts:employee_import' %}">CSV 匯入</a>
+  </div>
+</div>
+<div class="card card--flush">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>員工編號</th><th>姓名</th><th>單位</th><th>角色</th><th>到職日</th><th><span class="sr-only">操作</span></th></tr></thead>
+      <tbody>
+      {% for e in employees %}
+        <tr>
+          <td class="mono">{{ e.username }}</td><td><strong>{{ e.name }}</strong></td><td>{{ e.department }}</td>
+          <td>{% for r in e.role_labels %}<span class="badge role">{{ r }}</span> {% endfor %}</td>
+          <td class="nowrap">{{ e.hire_date|date:"Y-m-d"|default:"" }}</td>
+          <td class="nowrap">
+            <div class="btn-row">
+              <a class="btn secondary btn--sm" href="{% url 'accounts:employee_edit' e.pk %}">編輯</a>
+              <form method="post" action="{% url 'accounts:employee_reset_password' e.pk %}">{% csrf_token %}<button class="btn secondary btn--sm" type="submit">重設密碼</button></form>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="table-empty">尚無職員資料。<br><a href="{% url 'accounts:employee_create' %}">新增第一位職員</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}
