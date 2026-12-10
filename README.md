@@ -2,6 +2,8 @@
 
 職員線上請假，依序經代理人核定、人事確認、總幹事核可。規格見 [docs/SPEC.md](docs/SPEC.md)，進度見 [tasks/todo.md](tasks/todo.md)。
 
+> **第一次在新環境架設正式使用的系統**，請看 [docs/SETUP.md](docs/SETUP.md)（下載、設定、建立管理員、批量匯入職員、備份）。
+
 ## 用 Docker 啟動展示版
 
 需要 Docker Desktop。

@@ -31,7 +31,8 @@ services:
       DATABASE_URL: postgres://leave:${POSTGRES_PASSWORD:-leave-demo}@db:5432/leave
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-demo-only-change-me}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-0}
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
       DJANGO_MEDIA_ROOT: /app/media
       # 預設寄到 Mailpit 測試信箱。要寄真實信件，在同資料夾建立 .env 設定以下變數（見 README）。
       EMAIL_HOST: ${EMAIL_HOST:-mailpit}

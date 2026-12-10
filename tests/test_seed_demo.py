@@ -38,3 +38,12 @@ def test_seed_is_idempotent():
     out = run()
     assert "略過建立人員與假單" in out
     assert LeaveRequest.objects.count() == 8
+
+
+def test_load_holidays_only_loads_holidays():
+    out = io.StringIO()
+    call_command("load_holidays", stdout=out)
+    call_command("load_holidays", stdout=out)
+    assert "2026、2027" in out.getvalue()
+    assert Holiday.objects.filter(date=date(2026, 1, 1)).count() == 1
+    assert Employee.objects.count() == 0
