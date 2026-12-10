@@ -13,13 +13,25 @@ docker compose up --build
 - 網站：http://localhost:8000
 - 測試信箱（Mailpit）：http://localhost:8025
 
-第一次啟動後，建立第一個管理員帳號（帳號即員工編號）：
+### 快速展示（建議）
+
+另開一個終端機，載入展示資料（10 位各角色職員、115、116 年國定假日、各種狀態的假單）：
+
+```
+docker compose exec web python manage.py seed_demo
+```
+
+所有展示帳號密碼都是 `Demo-1234`，帳號是員工編號：`admin`（系統管理員）、`D001` 總幹事、`V001` 副總、`H001` 人事、`E001`～`E006` 一般職員。展示步驟見 [docs/DEMO.md](docs/DEMO.md)。
+
+### 從空白開始
+
+不載入展示資料時，先建立第一個管理員帳號（帳號即員工編號）：
 
 ```
 docker compose exec web python manage.py createsuperuser
 ```
 
-用這個帳號登入後，到「職員管理」新增職員。系統會產生暫時密碼，並寄出通知信（帳號、暫時密碼、登入網址）給職員；職員第一次登入時必須改密碼。展示版的信都寄到 Mailpit 測試信箱 http://localhost:8025 。
+用這個帳號登入後，到「職員管理」新增職員，或用「CSV 匯入」一次匯入職員與系統外已用假別。系統會產生暫時密碼，並寄出通知信（帳號、暫時密碼、登入網址）給職員；職員第一次登入時必須改密碼。展示版的信都寄到 Mailpit 測試信箱 http://localhost:8025 。
 
 ### 寄到真實信箱
 
@@ -52,3 +64,12 @@ DJANGO_DEBUG=1 uv run python manage.py runserver
 uv run pytest --cov
 uv run ruff check . && uv run ruff format --check .
 ```
+
+### 端到端測試（真實瀏覽器）
+
+```
+uv run playwright install chromium
+uv run pytest -m e2e
+```
+
+一般的 `uv run pytest` 不跑端到端測試。

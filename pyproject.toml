@@ -15,6 +15,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
+    "pytest-playwright>=0.10.0",
     "ruff>=0.17.6",
 ]
 
@@ -22,7 +23,8 @@ dev = [
 DJANGO_SETTINGS_MODULE = "leave.settings_test"
 python_files = ["test_*.py"]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -m 'not e2e'"
+markers = ["e2e: 以真實瀏覽器執行的端到端測試（uv run pytest -m e2e）"]
 
 [tool.ruff]
 line-length = 110
