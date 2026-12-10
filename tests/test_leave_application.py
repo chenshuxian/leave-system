@@ -34,9 +34,9 @@ def balance(emp, code, year=2026):
     return LeaveBalance.objects.get(employee=emp, year=year, leave_type__code=code)
 
 
-def submit(applicant, sub, code="personal", start=None, end=None, files=()):
+def submit(applicant, sub, code="personal", start=None, end=None, files=(), **extra):
     return submit_request(
-        applicant, lt(code), start or at(7, "08:00"), end or at(7, "17:30"), sub, "家中有事", files
+        applicant, lt(code), start or at(7, "08:00"), end or at(7, "17:30"), sub, "家中有事", files, extra
     )
 
 
@@ -61,7 +61,7 @@ def test_sub_type_reserves_both_own_and_parent_balance(people):
 
 def test_per_event_type_has_no_yearly_balance(people):
     applicant, sub = people
-    req = submit(applicant, sub, "marriage", at(7, "08:00"), at(11, "17:30"))
+    req = submit(applicant, sub, "marriage", at(7, "08:00"), at(11, "17:30"), event_date=date(2026, 12, 5))
     assert req.hours == 40
     assert not LeaveBalance.objects.filter(employee=applicant, leave_type__code="marriage").exists()
 
@@ -141,16 +141,26 @@ def test_rejects_annual_leave_without_seniority(people):
 
 
 def test_rejects_day_only_type_in_hours(people):
-    assert "須以日為單位" in errors_of(*people, code="maternity", end=at(7, "12:00"))
+    assert "須以日為單位" in errors_of(
+        *people, code="maternity", end=at(7, "12:00"), event_date=date(2026, 12, 1)
+    )
 
 
 def test_rejects_per_event_over_quota(people):
-    msg = errors_of(*people, code="prenatal", start=at(7, "08:00"), end=at(17, "17:30"))
+    msg = errors_of(
+        *people, code="prenatal", start=at(7, "08:00"), end=at(17, "17:30"), event_date=date(2027, 1, 10)
+    )
     assert "產前假每次最多 8 日" in msg
 
 
 def test_rejects_cross_year(people):
-    msg = errors_of(*people, code="marriage", start=at(31, "08:00"), end=at(4, "17:30", month=1, year=2027))
+    msg = errors_of(
+        *people,
+        code="marriage",
+        start=at(31, "08:00"),
+        end=at(4, "17:30", month=1, year=2027),
+        event_date=date(2026, 12, 30),
+    )
     assert "不可跨年度" in msg
 
 

@@ -19,6 +19,12 @@
     </table>
     <p>{{ form.start.label_tag }}<br>{{ form.start }} {{ form.start.errors }}</p>
     <p>{{ form.end.label_tag }}<br>{{ form.end }} {{ form.end.errors }}</p>
+    <fieldset style="border:1px solid #e5e7eb; border-radius:6px; padding:.5rem 1rem;">
+      <legend class="helptext">婚假、喪假、產假類、陪產假、流產假需填</legend>
+      <p>{{ form.event_date.label_tag }}<br>{{ form.event_date }}<span class="helptext">{{ form.event_date.help_text }}</span>{{ form.event_date.errors }}</p>
+      <p>{{ form.relation.label_tag }}<br>{{ form.relation }} {{ form.relation.errors }}</p>
+      <p>{{ form.pregnancy_weeks.label_tag }}<br>{{ form.pregnancy_weeks }} {{ form.pregnancy_weeks.errors }}</p>
+    </fieldset>
     <p>{{ form.substitute.label_tag }}<br>{{ form.substitute }} {{ form.substitute.errors }}</p>
     <p>{{ form.reason.label_tag }}<br>{{ form.reason }} {{ form.reason.errors }}</p>
     <p>{{ form.attachments.label_tag }}<br>{{ form.attachments }}<span class="helptext">{{ form.attachments.help_text }}</span>{{ form.attachments.errors }}</p>

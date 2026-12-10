@@ -7,6 +7,9 @@
     <tr><th>狀態</th><td>{{ req.get_status_display }}</td></tr>
     <tr><th>期間</th><td>{{ req.start|date:"Y-m-d H:i" }} 至 {{ req.end|date:"Y-m-d H:i" }}</td></tr>
     <tr><th>時數</th><td>{{ hours_text }}</td></tr>
+    {% if req.event_date %}<tr><th>事由日期</th><td>{{ req.event_date|date:"Y-m-d" }}</td></tr>{% endif %}
+    {% if req.relation %}<tr><th>親屬關係</th><td>{{ req.get_relation_display }}</td></tr>{% endif %}
+    {% if req.pregnancy_weeks %}<tr><th>懷孕週數</th><td>{{ req.pregnancy_weeks }} 週</td></tr>{% endif %}
     <tr><th>代理人</th><td>{{ req.substitute.name }}</td></tr>
     <tr><th>事由</th><td>{{ req.reason|linebreaksbr }}</td></tr>
     <tr><th>附件</th><td>{% for a in req.attachments.all %}{{ a.original_name }}{% if not forloop.last %}、{% endif %}{% empty %}無{% endfor %}</td></tr>

@@ -107,6 +107,22 @@ class LeaveBalance(models.Model):
         return self.total_hours - self.used_hours - self.reserved_hours
 
 
+class BereavementRelation(models.TextChoices):
+    PARENT_SPOUSE = "parent_spouse", "父母、配偶（15 日）"
+    STEP_PARENT_CHILD = "step_parent_child", "繼父母、配偶之父母、子女（10 日）"
+    GRANDPARENT_SIBLING = (
+        "grandparent_sibling",
+        "曾祖父母、祖父母、配偶之祖父母、配偶之繼父母、兄弟姊妹（5 日）",
+    )
+
+
+BEREAVEMENT_DAYS = {
+    BereavementRelation.PARENT_SPOUSE: 15,
+    BereavementRelation.STEP_PARENT_CHILD: 10,
+    BereavementRelation.GRANDPARENT_SIBLING: 5,
+}
+
+
 class RequestStatus(models.TextChoices):
     PENDING_SUBSTITUTE = "pending_substitute", "待代理人核定"
     PENDING_HR = "pending_hr", "待人事確認"
@@ -151,6 +167,14 @@ class LeaveRequest(models.Model):
         related_name="substitute_requests",
         verbose_name="代理人",
     )
+    event_date = models.DateField(
+        "事由日期",
+        null=True,
+        blank=True,
+        help_text="婚假填結婚日、喪假填死亡日、產前／娩假／陪產假填預產期或分娩日。",
+    )
+    relation = models.CharField("喪假親屬", max_length=30, blank=True, choices=BereavementRelation.choices)
+    pregnancy_weeks = models.PositiveIntegerField("懷孕週數", null=True, blank=True)
     status = models.CharField("狀態", max_length=30, choices=RequestStatus.choices)
     created_at = models.DateTimeField("建立時間", auto_now_add=True)
     submitted_at = models.DateTimeField("送出時間", null=True, blank=True)
@@ -195,3 +219,18 @@ class Attachment(models.Model):
 
     def __str__(self):
         return self.original_name
+
+
+class BalanceReservation(models.Model):
+    """假單對某一年度餘額保留或扣用的時數，核准、退回、撤回時據此轉為已用或釋放。"""
+
+    request = models.ForeignKey(LeaveRequest, on_delete=models.CASCADE, related_name="reservations")
+    balance = models.ForeignKey(LeaveBalance, on_delete=models.PROTECT, related_name="reservations")
+    hours = models.PositiveIntegerField("時數")
+
+    class Meta:
+        verbose_name = "額度保留"
+        verbose_name_plural = "額度保留"
+
+    def __str__(self):
+        return f"{self.request} → {self.balance.leave_type}：{self.hours} 小時"
