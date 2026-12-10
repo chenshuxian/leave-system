@@ -223,3 +223,19 @@ def test_edit_form_keeps_existing_values(client):
     assert form["gender"].value() == "F"
     assert form["department"].value() == "企劃組"
     assert form["hire_date"].value() is None
+
+
+def test_hr_cannot_edit_or_reset_superuser(client):
+    root = Employee.objects.create_superuser("root", "root@example.com", "Root-Pass-123", name="管理員")
+    hr = make_employee("H001", "人事", roles=[Role.HR])
+    client.force_login(hr)
+    assert client.get(reverse("accounts:employee_edit", args=[root.pk])).status_code == 403
+    assert client.post(reverse("accounts:employee_reset_password", args=[root.pk])).status_code == 403
+    root.refresh_from_db()
+    assert root.check_password("Root-Pass-123")
+
+
+def test_superuser_can_edit_superuser(client):
+    root = Employee.objects.create_superuser("root", "root@example.com", "Root-Pass-123", name="管理員")
+    client.force_login(root)
+    assert client.get(reverse("accounts:employee_edit", args=[root.pk])).status_code == 200

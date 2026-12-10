@@ -155,3 +155,10 @@ def test_import_usage_over_quota_rolls_back(client, hr):
 def test_list_has_import_link(client, hr):
     client.force_login(hr)
     assert reverse(URL) in client.get(reverse("accounts:employee_list")).content.decode()
+
+
+def test_import_cannot_overwrite_superuser(client, hr):
+    Employee.objects.create_superuser("root", "root@example.com", "Root-Pass-123", name="管理員")
+    html = upload(client, hr, "employees", EMP_HEADER + "root,改名,evil@example.com,,,,,\n").content.decode()
+    assert "root 是系統管理員帳號" in html
+    assert Employee.objects.get(username="root").email == "root@example.com"

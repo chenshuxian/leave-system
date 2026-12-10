@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -31,6 +32,14 @@ def password_change(request):
         "accounts/password_change.html",
         {"form": form, "forced": request.user.must_change_password},
     )
+
+
+def _managed_employee(request, pk) -> Employee:
+    """人事可管理的職員；超級管理員帳號只有超級管理員能改，避免人事改信箱後重設密碼接管。"""
+    employee = get_object_or_404(Employee, pk=pk)
+    if employee.is_superuser and not request.user.is_superuser:
+        raise PermissionDenied("系統管理員帳號只能由系統管理員修改。")
+    return employee
 
 
 @role_required(Role.HR, Role.ADMIN)
@@ -65,7 +74,7 @@ def employee_create(request):
 
 @role_required(Role.HR, Role.ADMIN)
 def employee_edit(request, pk):
-    employee = get_object_or_404(Employee, pk=pk)
+    employee = _managed_employee(request, pk)
     form = EmployeeForm(request.POST or None, instance=employee)
     if request.method == "POST" and form.is_valid():
         form.save()
@@ -81,7 +90,7 @@ def employee_edit(request, pk):
 @require_POST
 @role_required(Role.HR, Role.ADMIN)
 def employee_reset_password(request, pk):
-    employee = get_object_or_404(Employee, pk=pk)
+    employee = _managed_employee(request, pk)
     temp = generate_temp_password()
     employee.set_password(temp)
     employee.must_change_password = True

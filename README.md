@@ -21,7 +21,7 @@ docker compose up --build
 docker compose exec web python manage.py seed_demo
 ```
 
-所有展示帳號密碼都是 `Demo-1234`，帳號是員工編號：`admin`（系統管理員）、`D001` 總幹事、`V001` 副總、`H001` 人事、`E001`～`E006` 一般職員。展示步驟見 [docs/DEMO.md](docs/DEMO.md)。
+所有展示帳號密碼都是 `Demo-1234`（公開的固定密碼，正式環境請勿執行 `seed_demo`），帳號是員工編號：`admin`（系統管理員）、`D001` 總幹事、`V001` 副總、`H001` 人事、`E001`～`E006` 一般職員。展示步驟見 [docs/DEMO.md](docs/DEMO.md)。
 
 ### 從空白開始
 
