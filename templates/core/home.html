@@ -4,11 +4,11 @@
 <section class="hero">
   <div>
     <span class="eyebrow">{{ user.department|default:"單位未設定" }}・{{ user.role_labels|join:"、" }}</span>
-    <h1>{{ user.name }}，您好</h1>
+    <h1>{{ user.name }}，<span class="grad">您好。</span></h1>
     <p>上班時段 08:00–12:00、13:30–17:30，請假以小時計，8 小時為 1 日。</p>
   </div>
   {% if pending_count %}
-    <a class="todo-stamp" href="{% url 'approval:inbox' %}"><strong>{{ pending_count }}</strong><span>有 {{ pending_count }} 張假單待您處理<br><u>前往簽核</u></span></a>
+    <a class="todo-stamp" href="{% url 'approval:inbox' %}"><strong>{{ pending_count }}</strong><span>有 {{ pending_count }} 張假單待您處理</span><u>前往簽核 ›</u></a>
   {% else %}
     <div class="todo-stamp is-clear"><strong>0</strong><span>目前沒有待您處理的假單。</span></div>
   {% endif %}

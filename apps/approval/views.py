@@ -43,7 +43,7 @@ def _flow(req: LeaveRequest, steps) -> list[dict]:
 
     current = STAGE_OF.get(req.status)
     flow = []
-    for stage, label in Stage.choices:
+    for n, (stage, label) in enumerate(Stage.choices, start=1):
         done = [
             s
             for s in steps
@@ -53,13 +53,13 @@ def _flow(req: LeaveRequest, steps) -> list[dict]:
         if stage == Stage.APPLICANT:
             label = "申請人送出"
         if last and last.action == Action.REJECT:
-            state, mark = "rejected", "退回"
+            state, mark = "rejected", "✕"
         elif last:
-            state, mark = "done", last.actor.name[-2:] if last.actor.name else "核"
+            state, mark = "done", "✓"
         elif stage == current:
-            state, mark = "current", "待簽"
+            state, mark = "current", str(n)
         else:
-            state, mark = "", "未到"
+            state, mark = "", str(n)
         if last:
             who = last.actor.name
         elif stage == Stage.SUBSTITUTE:

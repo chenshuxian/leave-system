@@ -24,7 +24,7 @@
 </section>
 
 {% if can_act %}
-<section class="card" aria-labelledby="act-h" style="border-color: var(--wait); border-width: 2px;">
+<section class="card act-panel" aria-labelledby="act-h">
   <h2 id="act-h">輪到您簽核</h2>
   <form method="post" action="{% url 'approval:act' req.pk %}">
     {% csrf_token %}
