@@ -1,16 +1,20 @@
 {% extends "base.html" %}
 {% block title %}登入{% endblock %}
-{% block content %}
-<div class="card" style="max-width: 420px; margin: 0 auto;">
-  <h1>登入</h1>
-  {% if form.errors %}<p class="errorlist">員工編號或密碼錯誤，請再試一次。</p>{% endif %}
-  <form method="post">
-    {% csrf_token %}
-    <p><label for="id_username">員工編號</label><br>{{ form.username }}</p>
-    <p><label for="id_password">密碼</label><br>{{ form.password }}</p>
-    <input type="hidden" name="next" value="{{ next }}">
-    <button class="btn" type="submit">登入</button>
-  </form>
-  <p class="helptext">忘記密碼請洽人事重設。</p>
-</div>
+{% block body %}
+<main id="main" class="auth">
+  <div class="auth__card">
+    <span class="seal-mark" aria-hidden="true">假</span>
+    <h1>登入請假系統</h1>
+    <p class="helptext" style="margin-bottom: var(--s6)">工策會內部使用。帳號為您的員工編號。</p>
+    {% if form.errors %}<div class="notice error" role="alert">員工編號或密碼錯誤，請再試一次。</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="field"><label for="id_username">員工編號</label>{{ form.username }}</div>
+      <div class="field"><label for="id_password">密碼</label>{{ form.password }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn" type="submit">登入</button>
+    </form>
+    <p class="helptext" style="margin-top: var(--s5)">忘記密碼請洽人事重設。</p>
+  </div>
+</main>
 {% endblock %}

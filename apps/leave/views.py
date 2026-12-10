@@ -19,6 +19,9 @@ def my_balances(request):
         for key in ("balance", "shared"):
             bal = row[key]
             row[f"{key}_text"] = format_hours(bal.remaining_hours) if bal else None
+        bal = row["balance"]
+        row["total_text"] = format_hours(bal.total_hours) if bal else None
+        row["pct"] = round(100 * bal.remaining_hours / bal.total_hours) if bal and bal.total_hours else 0
     return render(request, "leave/my_balances.html", {"rows": rows, "year": year})
 
 

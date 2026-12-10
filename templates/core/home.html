@@ -1,19 +1,62 @@
 {% extends "base.html" %}
 {% block title %}首頁{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>{{ user.name }}，您好</h1>
-  <p>單位：{{ user.department|default:"未設定" }}{% if user.role_labels %}　角色：{{ user.role_labels|join:"、" }}{% endif %}</p>
+<section class="hero">
+  <div>
+    <span class="eyebrow">{{ user.department|default:"單位未設定" }}・{{ user.role_labels|join:"、" }}</span>
+    <h1>{{ user.name }}，<span class="grad">您好。</span></h1>
+    <p>上班時段 08:00–12:00、13:30–17:30，請假以小時計，8 小時為 1 日。</p>
+  </div>
   {% if pending_count %}
-    <p><a class="btn" href="{% url 'approval:inbox' %}">有 {{ pending_count }} 張假單待您處理</a></p>
+    <a class="todo-stamp" href="{% url 'approval:inbox' %}"><strong>{{ pending_count }}</strong><span>有 {{ pending_count }} 張假單待您處理</span><u>前往簽核 ›</u></a>
   {% else %}
-    <p>目前沒有待您處理的假單。</p>
+    <div class="todo-stamp is-clear"><strong>0</strong><span>目前沒有待您處理的假單。</span></div>
   {% endif %}
-  <p><a href="{% url 'leave:apply' %}">申請請假</a>　<a href="{% url 'leave:my_requests' %}">我的假單</a>　<a href="{% url 'leave:my_balances' %}">我的假別</a></p>
-</div>
+</section>
+
 {% if missing_roles %}
-<div class="card" style="background:#f9eeda;">
-  尚未設定：{{ missing_roles|join:"、" }}。沒有這些角色時，相關的假單無法簽核，請到「職員管理」指定。
-</div>
+<div class="notice warning" role="status">尚未設定：{{ missing_roles|join:"、" }}。沒有這些角色時，相關的假單無法簽核，請到「職員管理」指定。</div>
 {% endif %}
+
+<div class="grid grid--main">
+  <section class="card card--flush" aria-labelledby="recent-h">
+    <div class="card__head">
+      <h2 id="recent-h">我最近的假單</h2>
+      <a class="btn" href="{% url 'leave:apply' %}">申請請假</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>假別</th><th>期間</th><th class="num">時數</th><th>狀態</th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+          <tr>
+            <td><a href="{% url 'leave:detail' r.pk %}">{{ r.leave_type.name }}</a></td>
+            <td class="nowrap">{{ r.start|date:"m/d H:i" }} – {{ r.end|date:"m/d H:i" }}</td>
+            <td class="num">{{ r.hours }}</td>
+            <td>{% include "includes/status.html" %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="table-empty">還沒有假單。<br><a href="{% url 'leave:apply' %}">填寫第一張假單</a></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card__foot"><a href="{% url 'leave:my_requests' %}">看全部假單</a></div>
+  </section>
+
+  <section class="card" aria-labelledby="bal-h">
+    <h2 id="bal-h">{{ year }} 年剩餘假別</h2>
+    <ul class="balance-list">
+      {% for b in balances %}
+      <li>
+        <div class="row"><span class="name">{{ b.name }}</span><span class="value">剩 {{ b.remaining }}</span></div>
+        <div class="meter" role="img" aria-label="{{ b.name }}剩餘 {{ b.pct }}%，總額 {{ b.total }}"><span style="width: {{ b.pct }}%"></span></div>
+      </li>
+      {% empty %}
+      <li class="helptext">目前沒有年度額度的假別。</li>
+      {% endfor %}
+    </ul>
+    <p class="helptext" style="margin-top: var(--s3)"><a href="{% url 'leave:my_balances' %}">看所有假別與規則</a></p>
+  </section>
+</div>
 {% endblock %}

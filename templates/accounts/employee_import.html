@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}CSV 匯入{% endblock %}
 {% block content %}
+<div class="page-head"><div><h1>CSV 匯入</h1></div><a class="btn secondary" href="{% url 'accounts:employee_list' %}">回職員管理</a></div>
 <div class="card">
-  <h1>CSV 匯入</h1>
   <p>先下載範本，用 Excel 填好後另存為 CSV 再上傳。只要有任何一列錯誤，系統會列出所有錯誤、<strong>一筆都不寫入</strong>，修正後重新上傳即可。</p>
   <ul>
     <li><strong>職員</strong>：<a href="?template=employees">下載職員範本</a>。員工編號已存在的會更新資料（不動密碼），新的會建立帳號並產生暫時密碼。角色可填 人事、總幹事、副總、管理員（多個用「、」分隔），空白為一般職員；單位空白為工策會。</li>
@@ -12,32 +12,32 @@
     {% csrf_token %}
     <p>
       <label><input type="radio" name="kind" value="employees" {% if kind == "employees" %}checked{% endif %}> 職員</label>
-      <label style="margin-left:1rem"><input type="radio" name="kind" value="usage" {% if kind == "usage" %}checked{% endif %}> 已用假別</label>
+      <label style="margin-left: var(--s4)"><input type="radio" name="kind" value="usage" {% if kind == "usage" %}checked{% endif %}> 已用假別</label>
     </p>
-    <p><input type="file" name="file" accept=".csv,text/csv" required></p>
+    <div class="field"><label for="csv-file">CSV 檔</label><input id="csv-file" type="file" name="file" accept=".csv,text/csv" required></div>
     <button class="btn" type="submit">上傳並匯入</button>
   </form>
 </div>
 
 {% if file_error %}
-<div class="card" style="background:#fbebeb;"><p>{{ file_error }}</p></div>
+<div class="notice error" role="alert">{{ file_error }}</div>
 {% endif %}
 
 {% if result %}
   {% if result.errors %}
-  <div class="card" style="background:#fbebeb;">
+  <div class="notice error" role="alert"><div>
     <h2>有 {{ result.errors|length }} 個錯誤，未寫入任何資料</h2>
     <ul>{% for e in result.errors %}<li>{{ e }}</li>{% endfor %}</ul>
-  </div>
+  </div></div>
   {% else %}
-  <div class="card" style="background:#e5f4e4;">
+  <div class="notice success" role="status"><div>
     <h2>匯入完成</h2>
     {% if kind == "employees" %}
       <p>新增 {{ created|length }} 人，更新 {{ result.updated|length }} 人。</p>
     {% else %}
       <p>已更新 {{ result.balances }} 筆假別餘額。</p>
     {% endif %}
-  </div>
+  </div></div>
   {% if created %}
   <div class="card">
     <h2>新帳號暫時密碼</h2>
@@ -48,7 +48,7 @@
       {% for c in created %}
         <tr>
           <td>{{ c.employee.username }}</td><td>{{ c.employee.name }}</td>
-          <td style="font-family: monospace;">{{ c.temp_password }}</td>
+          <td class="mono">{{ c.temp_password }}</td>
           <td>{% if c.sent %}已寄到 {{ c.employee.email }}{% else %}未寄出{% endif %}</td>
         </tr>
       {% endfor %}

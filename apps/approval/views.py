@@ -36,17 +36,55 @@ def inbox(request):
     return render(request, "approval/inbox.html", {"requests": pending_for(request.user)})
 
 
+def _flow(req: LeaveRequest, steps) -> list[dict]:
+    """詳情頁上方的四格簽核章：每關的狀態與簽核人。"""
+    from .models import Action, Stage
+    from .workflow import STAGE_OF, is_delegated
+
+    current = STAGE_OF.get(req.status)
+    flow = []
+    for n, (stage, label) in enumerate(Stage.choices, start=1):
+        done = [
+            s
+            for s in steps
+            if s.stage == stage and s.action in (Action.SUBMIT, Action.APPROVE, Action.REJECT)
+        ]
+        last = done[-1] if done else None
+        if stage == Stage.APPLICANT:
+            label = "申請人送出"
+        if last and last.action == Action.REJECT:
+            state, mark = "rejected", "✕"
+        elif last:
+            state, mark = "done", "✓"
+        elif stage == current:
+            state, mark = "current", str(n)
+        else:
+            state, mark = "", str(n)
+        if last:
+            who = last.actor.name
+        elif stage == Stage.SUBSTITUTE:
+            who = req.substitute.name
+        elif is_delegated(req, stage):
+            who = "由副總代簽"
+        else:
+            who = ""
+        flow.append({"label": label, "state": state, "mark": mark, "who": who})
+    return flow
+
+
 @login_required
 def detail(request, pk):
     req = _get_viewable(request, pk)
     doubles = double_signers(req)
+    steps = list(req.steps.all())
     return render(
         request,
         "approval/detail.html",
         {
             "req": req,
             "hours_text": format_hours(req.hours),
-            "steps": req.steps.all(),
+            "steps": steps,
+            "flow": _flow(req, steps),
             "doubles": doubles,
             "can_act": can_act(request.user, req),
             "can_withdraw": req.applicant_id == request.user.pk and req.status.startswith("pending"),
