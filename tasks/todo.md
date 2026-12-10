@@ -21,5 +21,6 @@
 - [x] T10 查詢與匯出
 - [x] T11 CSV 匯入職員與已用假別
 - [x] T12 示範資料與端對端測試
+- [x] 新環境架設手冊 docs/SETUP.md
 
 ### 檢查點三：規格成功標準逐項打勾、code review、security review
